@@ -39,9 +39,6 @@ function MortgageCalculator() {
     [principal, interestRate, loanTerm],
   );
 
-      {/* then paginate the list and add eventDelegation to the list then remove the slider */}
-
-
   return (
     <main className="calculator" aria-labelledby="mortgage-calculator-heading">
       <h1 id="mortgage-calculator-heading" className="sr-only">

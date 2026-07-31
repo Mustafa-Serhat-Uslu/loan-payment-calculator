@@ -8,11 +8,9 @@ type AmortizationTableProps = {
 
 const pageDataAmount = 12; // Number of rows to display per page
 
-
 function AmortizationTable({ schedule }: AmortizationTableProps) {
-
   const [currentPage, setCurrentPage] = useState(1);
-  
+
   const totalPages = Math.ceil(schedule.length / pageDataAmount);
   const paginatedSchedule = useMemo(
     () =>
@@ -23,8 +21,7 @@ function AmortizationTable({ schedule }: AmortizationTableProps) {
     [schedule, currentPage],
   );
 
-
-
+  let selectedRow : HTMLTableRowElement | null = null;
   return (
     <section aria-labelledby="amortization-schedule-heading">
       <h2 id="amortization-schedule-heading" className="sr-only">
@@ -36,9 +33,25 @@ function AmortizationTable({ schedule }: AmortizationTableProps) {
         aria-labelledby="amortization-schedule-heading"
         tabIndex={0}
       >
-        <table className="amortization-table">
+        <table
+          className="amortization-table"
+          onClick={(e) => {
+            const target = e.target as HTMLElement;
+            if (target.tagName === "TD" || target.tagName === "TH") {
+              const row = target.parentElement;
+              if (row) {
+                if (selectedRow) {
+                  selectedRow.style.backgroundColor = ""; // Reset previous selection
+                }
+                row.style.backgroundColor = "yellow"; // Highlight the month cell
+                selectedRow = row;
+              }
+            }
+          }}
+        >
           <caption className="sr-only">
-            Monthly payment breakdown including payment, interest, principal, and remaining balance.
+            Monthly payment breakdown including payment, interest, principal,
+            and remaining balance.
           </caption>
           <thead>
             <tr>
@@ -74,7 +87,9 @@ function AmortizationTable({ schedule }: AmortizationTableProps) {
             Page {currentPage} of {totalPages}
           </span>
           <button
-            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
             disabled={currentPage === totalPages}
             aria-label="Next Page"
           >
