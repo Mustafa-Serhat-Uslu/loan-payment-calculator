@@ -151,6 +151,10 @@ body {
   text-align: left;
 }
 
+.amortization-table tbody tr.is-selected {
+  background-color: #fef08a;
+}
+
 @media (max-width: 900px) {
   .calculator-top-row {
     grid-template-columns: 1fr;

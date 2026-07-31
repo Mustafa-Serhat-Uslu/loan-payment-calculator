@@ -9,22 +9,48 @@ import {
   getAmortizationScheduleByMonth,
 } from "../utils/mortgage";
 
-const PRINCIPAL_MIN = 50000;
-const PRINCIPAL_MAX = 1000000;
-const PRINCIPAL_STEP = 10000;
+type SliderConfig = {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  formatValue: (value: number) => string;
+};
 
-const INTEREST_RATE_MIN = 2;
-const INTEREST_RATE_MAX = 12;
-const INTEREST_RATE_STEP = 0.1;
-
-const LOAN_TERM_MIN = 5;
-const LOAN_TERM_MAX = 50;
-const LOAN_TERM_STEP = 1;
+const INPUT_SLIDER_CONFIG: Record<"principal" | "interestRate" | "loanTerm", SliderConfig> = {
+  principal: {
+    label: "Principal Amount",
+    min: 50000,
+    max: 1000000,
+    step: 10000,
+    formatValue: (value) => `$${value.toLocaleString()}`,
+  },
+  interestRate: {
+    label: "Interest Rate",
+    min: 2,
+    max: 12,
+    step: 0.1,
+    formatValue: (value) => `${value.toFixed(2)}%`,
+  },
+  loanTerm: {
+    label: "Loan Term",
+    min: 5,
+    max: 50,
+    step: 1,
+    formatValue: (value) => `${value} years`,
+  },
+};
 
 function MortgageCalculator() {
   const [principal, setPrincipal] = useState(300000);
   const [interestRate, setInterestRate] = useState(6.5);
   const [loanTerm, setLoanTerm] = useState(30);
+
+  const sliderInputs = [
+    { key: "principal", value: principal, onChange: setPrincipal },
+    { key: "interestRate", value: interestRate, onChange: setInterestRate },
+    { key: "loanTerm", value: loanTerm, onChange: setLoanTerm },
+  ] as const;
 
   const monthlyPayment = calculateMonthlyPayment(
     principal,
@@ -49,33 +75,22 @@ function MortgageCalculator() {
           <h2 id="loan-inputs-heading" className="sr-only">
             Loan Inputs
           </h2>
-          <InputSlider
-            label="Principal Amount"
-            value={principal}
-            min={PRINCIPAL_MIN}
-            max={PRINCIPAL_MAX}
-            step={PRINCIPAL_STEP}
-            formatValue={(v) => `$${v.toLocaleString()}`}
-            onChange={setPrincipal}
-          />
-          <InputSlider
-            label="Interest Rate"
-            value={interestRate}
-            min={INTEREST_RATE_MIN}
-            max={INTEREST_RATE_MAX}
-            step={INTEREST_RATE_STEP}
-            formatValue={(v) => `${v.toFixed(2)}%`}
-            onChange={setInterestRate}
-          />
-          <InputSlider
-            label="Loan Term"
-            value={loanTerm}
-            min={LOAN_TERM_MIN}
-            max={LOAN_TERM_MAX}
-            step={LOAN_TERM_STEP}
-            formatValue={(v) => `${v} years`}
-            onChange={setLoanTerm}
-          />
+          {sliderInputs.map(({ key, value, onChange }) => {
+            const config = INPUT_SLIDER_CONFIG[key];
+
+            return (
+              <InputSlider
+                key={key}
+                label={config.label}
+                value={value}
+                min={config.min}
+                max={config.max}
+                step={config.step}
+                formatValue={config.formatValue}
+                onChange={onChange}
+              />
+            );
+          })}
         </section>
 
         <PaymentResults
