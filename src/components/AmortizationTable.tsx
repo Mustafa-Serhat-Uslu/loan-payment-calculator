@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import type { AmortizationRow } from "../types/mortgage";
 import { formatCurrency } from "../utils/mortgage";
 
@@ -5,7 +6,25 @@ type AmortizationTableProps = {
   schedule: AmortizationRow[];
 };
 
+const pageDataAmount = 12; // Number of rows to display per page
+
+
 function AmortizationTable({ schedule }: AmortizationTableProps) {
+
+  const [currentPage, setCurrentPage] = useState(1);
+  
+  const totalPages = Math.ceil(schedule.length / pageDataAmount);
+  const paginatedSchedule = useMemo(
+    () =>
+      schedule.slice(
+        (currentPage - 1) * pageDataAmount,
+        currentPage * pageDataAmount,
+      ),
+    [schedule, currentPage],
+  );
+
+
+
   return (
     <section aria-labelledby="amortization-schedule-heading">
       <h2 id="amortization-schedule-heading" className="sr-only">
@@ -31,7 +50,7 @@ function AmortizationTable({ schedule }: AmortizationTableProps) {
             </tr>
           </thead>
           <tbody>
-            {schedule.map((row) => (
+            {paginatedSchedule.map((row) => (
               <tr key={row.month}>
                 <th scope="row">{row.month}</th>
                 <td>{formatCurrency(row.payment)}</td>
@@ -42,6 +61,26 @@ function AmortizationTable({ schedule }: AmortizationTableProps) {
             ))}
           </tbody>
         </table>
+
+        <div className="pagination-controls">
+          <button
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            aria-label="Previous Page"
+          >
+            Previous
+          </button>
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
+          <button
+            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            disabled={currentPage === totalPages}
+            aria-label="Next Page"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </section>
   );

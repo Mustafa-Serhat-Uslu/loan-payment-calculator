@@ -113,6 +113,12 @@ body {
   background-color: #ffffff;
   height: 800px;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.amortization-table-wrapper::-webkit-scrollbar {
+  display: none;
 }
 
 .amortization-table {
@@ -123,6 +129,13 @@ body {
 
 .amortization-table thead tr {
   background-color: #e5e7eb;
+}
+
+.amortization-table thead th {
+  position: sticky;
+  top: 0;
+  background-color: #e5e7eb;
+  z-index: 1;
 }
 
 .amortization-table th,

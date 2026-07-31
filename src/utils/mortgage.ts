@@ -66,8 +66,15 @@ export const getAmortizationScheduleByMonth = (
   return schedule;
 };
 
+const CURRENCY_FORMATTER = new Intl.NumberFormat("et-EE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export const formatCurrency = (value: number): string => {
-  return `€${value.toLocaleString("de-DE", { maximumFractionDigits: 2 })}`;
+  return CURRENCY_FORMATTER.format(value);
 };
 
 const roundToTwoDecimals = (value: number): number => {
